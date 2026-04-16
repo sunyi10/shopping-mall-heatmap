@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顾客定位明细</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00D4FF;
+            --secondary: #7B61FF;
+            --accent: #00FF88;
+            --warning: #FFB800;
+            --danger: #FF4757;
+            --bg-dark: #0A0E17;
+            --bg-card: #141B2D;
+            --bg-lighter: #1E2942;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8892B0;
+            --border: #2A3654;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            background: linear-gradient(180deg, var(--bg-card) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            margin-left: 12px;
+        }
+
+        .nav-link {
+            padding: 6px 12px;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .api-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+        }
+
+        .api-status-dot.connected {
+            background: var(--accent);
+        }
+
+        .btn-config {
+            padding: 6px 12px;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-config:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Stats Bar */
+            color: var(--primary);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--bg-lighter);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            color: var(--text-secondary);
+        }
+
+        .stat-divider {
+            width: 1px;
+            background: var(--border);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 16px 20px;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .filter-select {
+            padding: 6px 10px;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 6px 12px;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Table Container */
+        .table-container {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--bg-lighter);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .table-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .data-table th {
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .data-table tr:hover td {
+            background: var(--bg-lighter);
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .level-diamond {
+            background: linear-gradient(135deg, #2a2a2a, #4a4a4a);
+            color: #FFD700;
+        }
+
+        .level-gold {
+            background: linear-gradient(135deg, #FFD700, #B8860B);
+            color: #000;
+        }
+
+        .level-silver {
+            background: linear-gradient(135deg, #C0C0C0, #808080);
+            color: #000;
+        }
+
+        .level-normal {
+            background: var(--bg-lighter);
+            color: var(--text-secondary);
+        }
+
+        .distance-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .distance-0 {
+            background: rgba(123, 97, 255, 0.2);
+            color: #7B61FF;
+        }
+
+        .distance-1 {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00D4FF;
+        }
+
+        .distance-2 {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00FF88;
+        }
+
+        .distance-3 {
+            background: rgba(255, 183, 0, 0.2);
+            color: #FFB800;
+        }
+
+        .distance-4 {
+            background: rgba(255, 71, 87, 0.2);
+            color: #FF4757;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--bg-lighter);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .pagination-info {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .page-btn {
+            padding: 4px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .page-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .btn-secondary {
+            padding: 8px 14px;
+            background: var(--bg-lighter);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">🗺️</div>
+            <h1 class="header-title">购物中心3D热力分析</h1>
+            <nav class="nav-links">
+                <a href="购物中心3D热力分析.html" class="nav-link">热力地图</a>
+                <a href="顾客定位明细.html" class="nav-link active">定位明细</a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div class="api-status">
+                <span class="api-status-dot" id="statusDot"></span>
+                <span id="statusText">未连接</span>
+            </div>
+            <button class="btn-config" onclick="alert('明细页面无需配置，请在热力地图页面配置API密钥')">⚙️ 配置</button>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-icon">👥</div>
+            <div>
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">顾客总数</div>
+            </div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-icon">📍</div>
+            <div>
+                <div class="stat-value" id="inProjectCount">0</div>
+                <div class="stat-label">项目内</div>
+            </div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-icon">🔶</div>
+            <div>
+                <div class="stat-value" id="nearbyCount">0</div>
+                <div class="stat-label">1Km内</div>
+            </div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-icon">💰</div>
+            <div>
+                <div class="stat-value" id="avgSpend">¥0</div>
+                <div class="stat-label">平均月消费</div>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">距离:</span>
+                <select class="filter-select" id="filterDistance" onchange="applyFilters()">
+                    <option value="">全部</option>
+                    <option value="项目内">项目内</option>
+                    <option value="1Km内">1Km内</option>
+                    <option value="1-3Km">1-3Km</option>
+                    <option value="3-5Km">3-5Km</option>
+                    <option value="5Km外">5Km外</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">等级:</span>
+                <select class="filter-select" id="filterLevel" onchange="applyFilters()">
+                    <option value="">全部</option>
+                    <option value="黑卡">黑卡</option>
+                    <option value="金卡">金卡</option>
+                    <option value="银卡">银卡</option>
+                    <option value="积分卡">积分卡</option>
+                </select>
+            </div>
+            <button class="btn" onclick="resetFilters()">🔄 重置</button>
+            <button class="btn btn-primary" onclick="exportCustomerData()">📥 导出CSV</button>
+            <button class="btn" onclick="refreshData()">🔄 刷新数据</button>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <div class="table-title">
+                    <span>📋 顾客定位明细</span>
+                    <span id="tableCount" style="color: var(--text-secondary); font-weight: 400;">(共0条)</span>
+                </div>
+            </div>
+            <div class="table-wrapper" id="tableWrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>会员ID</th>
+                            <th>等级</th>
+                            <th>定位纬度</th>
+                            <th>定位经度</th>
+                            <th>年均消费</th>
+                            <th>月消费</th>
+                            <th>频次/月</th>
+                            <th>行政区</th>
+                            <th>注册项目</th>
+                            <th>最常消费项目</th>
+                            <th>距离类型</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <div class="pagination-info" id="paginationInfo">显示 1-50 条，共 0 条</div>
+                <div class="pagination-controls" id="paginationControls">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==================== Configuration ====================
+        const DEFAULT_CENTER = { lat: 22.81847, lng: 113.30586 };
+        const PAGE_SIZE = 50;
+
+        let customerData = [];
+        let filteredData = [];
+        let currentPage = 1;
+
+        // ==================== Data Generation ====================
+        function generateData() {
+            customerData = [];
+
+            const cityZones = [
+                { name: '佛山市顺德区大良街道', latOff: 0, lngOff: 0, spread: 0.0025, weight: 0.10, inProject: true },
+                { name: '佛山市顺德区大良街道', latOff: 0.004, lngOff: 0.003, spread: 0.004, weight: 0.08, inProject: true },
+                { name: '佛山市顺德区大良街道', latOff: -0.003, lngOff: -0.005, spread: 0.004, weight: 0.07, inProject: true },
+                { name: '佛山市顺德区容桂街道', latOff: -0.015, lngOff: 0.010, spread: 0.008, weight: 0.06, inProject: false },
+                { name: '佛山市顺德区伦教街道', latOff: -0.012, lngOff: -0.015, spread: 0.006, weight: 0.04, inProject: false },
+                { name: '佛山市顺德区北滘镇', latOff: 0.015, lngOff: -0.010, spread: 0.007, weight: 0.05, inProject: false },
+                { name: '佛山市顺德区陈村镇', latOff: 0.020, lngOff: -0.018, spread: 0.006, weight: 0.04, inProject: false },
+                { name: '佛山市顺德区乐从镇', latOff: 0.008, lngOff: -0.025, spread: 0.006, weight: 0.04, inProject: false },
+                { name: '佛山市顺德区龙江镇', latOff: -0.010, lngOff: -0.030, spread: 0.005, weight: 0.03, inProject: false },
+                { name: '佛山市顺德区勒流街道', latOff: -0.020, lngOff: -0.010, spread: 0.005, weight: 0.03, inProject: false },
+                { name: '佛山市顺德区杏坛镇', latOff: -0.030, lngOff: 0.005, spread: 0.005, weight: 0.03, inProject: false },
+                { name: '佛山市顺德区均安镇', latOff: -0.035, lngOff: 0.020, spread: 0.004, weight: 0.02, inProject: false },
+                { name: '广州市番禺区', latOff: 0.050, lngOff: -0.025, spread: 0.010, weight: 0.05, inProject: false },
+                { name: '广州市荔湾区', latOff: 0.065, lngOff: -0.040, spread: 0.008, weight: 0.03, inProject: false },
+                { name: '广州市越秀区', latOff: 0.075, lngOff: -0.045, spread: 0.008, weight: 0.03, inProject: false },
+                { name: '广州市海珠区', latOff: 0.060, lngOff: -0.035, spread: 0.007, weight: 0.04, inProject: false },
+                { name: '广州市天河区', latOff: 0.080, lngOff: -0.030, spread: 0.010, weight: 0.04, inProject: false },
+                { name: '中山市石岐街道', latOff: -0.025, lngOff: 0.050, spread: 0.006, weight: 0.03, inProject: false },
+                { name: '佛山市禅城区', latOff: 0.040, lngOff: -0.055, spread: 0.007, weight: 0.03, inProject: false },
+                { name: '佛山市南海区', latOff: 0.055, lngOff: -0.065, spread: 0.006, weight: 0.03, inProject: false }
+            ];
+
+            const totalCustomers = 600;
+
+            cityZones.forEach(zone => {
+                const zoneCount = Math.floor(totalCustomers * zone.weight);
+                for (let i = 0; i < zoneCount; i++) {
+                    const intensity = Math.random();
+                    const levelWeights = zone.inProject ? [0.08, 0.15, 0.42, 0.35] : [0.02, 0.06, 0.30, 0.62];
+                    const level = weightedRandom(['黑卡', '金卡', '银卡', '积分卡'], levelWeights);
+
+                    let monthlySpend, frequency;
+                    if (level === '黑卡') {
+                        monthlySpend = 8000 + Math.floor(Math.random() * 7000);
+                        frequency = 8 + Math.floor(Math.random() * 8);
+                    } else if (level === '金卡') {
+                        monthlySpend = 3000 + Math.floor(Math.random() * 4000);
+                        frequency = 4 + Math.floor(Math.random() * 5);
+                    } else if (level === '银卡') {
+                        monthlySpend = 800 + Math.floor(Math.random() * 1500);
+                        frequency = 1 + Math.floor(Math.random() * 4);
+                    } else {
+                        monthlySpend = 100 + Math.floor(Math.random() * 500);
+                        frequency = Math.floor(Math.random() * 2);
+                    }
+
+                    const annualSpend = monthlySpend * 12;
+                    const latOffset = zone.latOff + (Math.random() - 0.5) * zone.spread;
+                    const lngOffset = zone.lngOff + (Math.random() - 0.5) * zone.spread;
+                    const distanceKm = Math.sqrt(Math.pow(latOffset * 111, 2) + Math.pow(lngOffset * 102.5, 2));
+
+                    let distanceType;
+                    if (distanceKm < 0.3) distanceType = '项目内';
+                    else if (distanceKm < 1) distanceType = '1Km内';
+                    else if (distanceKm < 3) distanceType = '1-3Km';
+                    else if (distanceKm < 5) distanceType = '3-5Km';
+                    else distanceType = '5Km外';
+
+                    customerData.push({
+                        id: 'M' + String(1000000 + Math.floor(Math.random() * 9000000)),
+                        inProject: zone.inProject,
+                        latOffset: latOffset,
+                        lngOffset: lngOffset,
+                        zone: zone.name,
+                        level: level,
+                        monthlySpend: monthlySpend,
+                        annualSpend: annualSpend,
+                        frequency: frequency,
+                        distanceType: distanceType,
+                        registerProject: weightedRandom(['顺德欢乐海岸', '深圳欢乐海岸', '前海欢乐港湾'], [0.45, 0.30, 0.25]),
+                        topConsumeProject: weightedRandom(['顺德欢乐海岸', '深圳欢乐海岸', '前海欢乐港湾'], [0.40, 0.35, 0.25])
+                    });
+                }
+            });
+
+            customerData.sort(() => Math.random() - 0.5);
+        }
+
+        function weightedRandom(items, weights) {
+            const total = weights.reduce((a, b) => a + b, 0);
+            let r = Math.random() * total;
+            for (let i = 0; i < items.length; i++) {
+                r -= weights[i];
+                if (r <= 0) return items[i];
+            }
+            return items[items.length - 1];
+        }
+
+        // ==================== UI ====================
+        function updateStats() {
+            const inProject = customerData.filter(d => d.inProject).length;
+            const nearby = customerData.filter(d => d.distanceType === '1Km内').length;
+            const avgSpend = Math.round(customerData.reduce((sum, d) => sum + d.monthlySpend, 0) / customerData.length);
+
+            document.getElementById('totalCount').textContent = customerData.length;
+            document.getElementById('inProjectCount').textContent = inProject;
+            document.getElementById('nearbyCount').textContent = nearby;
+            document.getElementById('avgSpend').textContent = '¥' + avgSpend;
+        }
+
+
+        function applyFilters() {
+            const distance = document.getElementById('filterDistance').value;
+            const level = document.getElementById('filterLevel').value;
+
+            filteredData = customerData.filter(c => {
+                if (distance && c.distanceType !== distance) return false;
+                if (level && c.level !== level) return false;
+                return true;
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('filterDistance').value = '';
+            document.getElementById('filterLevel').value = '';
+            filteredData = [...customerData];
+            currentPage = 1;
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const tableCount = document.getElementById('tableCount');
+            const paginationInfo = document.getElementById('paginationInfo');
+
+            tableCount.textContent = `(共${filteredData.length}条)`;
+
+            const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+            const startIdx = (currentPage - 1) * PAGE_SIZE;
+            const endIdx = Math.min(startIdx + PAGE_SIZE, filteredData.length);
+            const pageData = filteredData.slice(startIdx, endIdx);
+
+            const distanceClass = {
+                '项目内': 'distance-0',
+                '1Km内': 'distance-1',
+                '1-3Km': 'distance-2',
+                '3-5Km': 'distance-3',
+                '5Km外': 'distance-4'
+            };
+
+            tbody.innerHTML = pageData.map(c => {
+                const levelClass = c.level === '黑卡' ? 'level-diamond' :
+                                   c.level === '金卡' ? 'level-gold' :
+                                   c.level === '银卡' ? 'level-silver' : 'level-normal';
+                const lat = (DEFAULT_CENTER.lat + c.latOffset).toFixed(6);
+                const lng = (DEFAULT_CENTER.lng + c.lngOffset).toFixed(6);
+                return `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td><span class="level-badge ${levelClass}">${c.level}</span></td>
+                        <td>${lat}</td>
+                        <td>${lng}</td>
+                        <td>¥${(c.annualSpend/10000).toFixed(1)}万</td>
+                        <td>¥${c.monthlySpend}</td>
+                        <td>${c.frequency}次</td>
+                        <td>${c.zone}</td>
+                        <td>${c.registerProject}</td>
+                        <td>${c.topConsumeProject}</td>
+                        <td><span class="distance-tag ${distanceClass[c.distanceType]}">${c.distanceType}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            paginationInfo.textContent = `显示 ${startIdx + 1}-${endIdx} 条，共 ${filteredData.length} 条`;
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const container = document.getElementById('paginationControls');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            html += `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`;
+
+            const maxButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+
+            if (endPage - startPage < maxButtons - 1) {
+                startPage = Math.max(1, endPage - maxButtons + 1);
+            }
+
+            if (startPage > 1) {
+                html += `<button class="page-btn" onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) html += `<span style="color: var(--text-secondary);">...</span>`;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) html += `<span style="color: var(--text-secondary);">...</span>`;
+                html += `<button class="page-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            html += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`;
+            container.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+        }
+
+        function refreshData() {
+            generateData();
+            filteredData = [...customerData];
+            currentPage = 1;
+            updateStats();
+            renderTable();
+        }
+
+        function exportCustomerData() {
+            const headers = ['会员ID', '等级', '定位纬度', '定位经度', '年均消费', '月消费', '消费频次/月', '行政区', '注册项目', '最常消费项目', '距离类型'];
+            const rows = filteredData.map(c => {
+                return [
+                    c.id,
+                    c.level,
+                    (DEFAULT_CENTER.lat + c.latOffset).toFixed(6),
+                    (DEFAULT_CENTER.lng + c.lngOffset).toFixed(6),
+                    c.annualSpend,
+                    c.monthlySpend,
+                    c.frequency,
+                    c.zone,
+                    c.registerProject,
+                    c.topConsumeProject,
+                    c.distanceType
+                ];
+            });
+
+            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `顾客定位明细_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.csv`;
+            link.click();
+        }
+
+        // ==================== Init ====================
+        function init() {
+            // 检查API密钥状态
+            const savedKey = localStorage.getItem('tencentMapApiKey');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            if (savedKey) {
+                statusDot.classList.add('connected');
+                statusText.textContent = '已连接';
+            }
+
+            generateData();
+            filteredData = [...customerData];
+            updateStats();
+            renderTable();
+        }
+
+        init();
+    </script>
+</body>
+</html>
